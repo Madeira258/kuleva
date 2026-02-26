@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kulevhá | Comunidade Literária e Empréstimos</title>
+
+  <!-- BOOTSTRAP CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  
+  <!-- Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <style>
+    /* --- Estilos do Kulevhá (Base) --- */
+    body {
+      background-image:
+        linear-gradient(to bottom, rgba(33,163,228,0.8), rgba(211,216,227,0.1)),
+        url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f");
+      background-size: cover;
+      background-attachment: fixed;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1e293b;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 50vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      padding: 60px 20px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    /* CARDS (Livros) */
+    .card {
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: none;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.25);
+    }
+
+    /* MODAL CSS (Kulevhá) */
+    .modal-css {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000; /* Z-index alto para sobrepor tudo */
+    }
+
+    .modal-css:target {
+      display: flex;
+    }
+
+    .modal-content-css {
+      background: white;
+      padding: 25px;
+      max-width: 450px;
+      width: 90%;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    /* FOOTER */
+    footer {
+      background: rgba(30,41,59,0.95);
+      color: #e5e7eb;
+      padding: 50px 20px 20px;
+      margin-top: 80px;
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+    }
+
+    /* --- Estilos do MozPoesia (Integrados) --- */
+    
+    /* Login Box do MozPoesia adaptado */
+    .login-box { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 16px; 
+      box-shadow: 0 10px 30px rgba(0,0,0,.2); 
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    .login-box h1 { color: #0f3d2e; margin-bottom: 10px; }
+    .login-box p { color: #666; }
+
+    /* Feed Social */
+    .post { 
+      background: white; 
+      padding: 20px; 
+      border-radius: 12px; 
+      box-shadow: 0 5px 15px rgba(0,0,0,.1); 
+      margin-bottom: 20px; 
+      animation: fadeIn .4s ease;
+      border-left: 5px solid #0f3d2e;
+    }
+    
+    .post-author { font-weight: bold; color: #0f3d2e; font-size: 1.1rem; }
+    .post-text { white-space: pre-wrap; margin-top: 10px; font-size: 1.05rem; line-height: 1.5; }
+    
+    .post-actions { display: flex; gap: 15px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+    
+    .comment-box { display: flex; gap: 10px; margin-top: 15px; }
+    
+    .comments { 
+      font-size: 0.9rem; 
+      color: #555; 
+      margin-top: 15px; 
+      background: #f8f9fa; 
+      padding: 10px; 
+      border-radius: 8px; 
+    }
+    
+    .avatar-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #d4a017; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn-social { background-color: #0f3d2e; color: white; border: none; }
+    .btn-social:hover { background-color: #0a291f; color: white; }
+
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="p-3 sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h3 class="text-white m-0"><i class="fas fa-book-reader"></i> Kulevhá</h3>
+    <nav class="d-flex align-items-center">
+      <a class="text-white me-3 text-decoration-none" href="#inicio">Início</a>
+      <a class="text-white me-3 text-decoration-none" href="#livros">Livros</a>
+      <!-- Link Comunidade só aparece via JS se logado -->
+      <a id="nav-comunidade" class="text-white me-3 text-decoration-none d-none" href="#comunidade">Comunidade</a>
+      
+      <!-- Área do Usuário (Login ou Avatar) -->
+      <div id="auth-nav-area"></div>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <h1>Partilhe, Venda e Empreste Livros</h1>
+  <p class="lead">Transforme livros em conhecimento, poesia e rendimento.</p>
+  <a href="#livros" class="btn btn-light btn-lg mt-3 text-success fw-bold">Explorar Livros</a>
+</section>
+
+<!-- SEÇÃO DE AUTENTICAÇÃO (Substitui o formulário estático do Kulevhá) -->
+<section class="container my-5" id="section-auth">
+  <!-- O conteúdo (Login/Register) será injetado aqui pelo JavaScript -->
+</section>
+
+<!-- SEÇÃO COMUNIDADE (MozPoesia) - Escondida por padrão -->
+<section class="container my-5 d-none" id="section-comunidade">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Caixa de Publicação -->
+      <div class="card mb-4 p-3 shadow-sm border-0">
+        <h5 class="mb-3"><i class="fas fa-pen-nib"></i> Escreva algo para a comunidade</h5>
+        <textarea id="poem" class="form-control mb-3" rows="3" placeholder="Compartilhe um poema, uma crônica ou uma reflexão..."></textarea>
+        <button onclick="publish()" class="btn btn-social w-100">Publicar no Feed</button>
+      </div>
+
+      <!-- O Feed de Posts será injetado aqui -->
+      <div id="feed-container"></div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- LIVROS (Estático do Kulevhá) -->
+<section class="container my-5" id="livros">
+  <h2 class="text-center text-white mb-4">📖 Livros em Destaque</h2>
+
+  <div class="row g-4 justify-content-center">
+
+    <div class="col-sm-6 col-md-4">
+      <div class="card h-100">
+        <div class="card-body text-center">
+          <h5>Nós Matámos o Cão-Tinhoso</h5>
+          <p class="text-muted">Luís Bernardo Honwana</p>
+          <p><strong>Empréstimo:</strong> 100 MZN</p>
+          <a href="#detalhes1" class="btn btn-outline-success w-100">Ver Detalhes</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <div class="card h-100">
+        <div class="card-body text-center">
+          <h5>Terra Sonâmbula</h5>
+          <p class="text-muted">Mia Couto</p>
+          <p><strong>Empréstimo:</strong> 150 MZN</p>
+          <a href="#detalhes2" class="btn btn-outline-success w-100">Ver Detalhes</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <div class="card h-100">
+        <div class="card-body text-center">
+          <h5>Os Lusíadas</h5>
+          <p class="text-muted">Luís de Camões</p>
+          <p><strong>Empréstimo:</strong> 120 MZN</p>
+          <a href="#detalhes3" class="btn btn-outline-success w-100">Ver Detalhes</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PUBLICAR LIVRO (Estático do Kulevhá) -->
+<section class="container my-5" id="vender">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card p-4 shadow">
+        <h3 class="text-center mb-4">📚 Publicar um Livro</h3>
+        <form>
+          <div class="mb-3">
+            <input class="form-control" placeholder="Título do Livro" required>
+          </div>
+          <div class="mb-3">
+            <input class="form-control" placeholder="Autor" required>
+          </div>
+          <div class="mb-3">
+            <textarea class="form-control" placeholder="Descrição do estado do livro"></textarea>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <input type="number" class="form-control" placeholder="Preço de Venda">
+            </div>
+            <div class="col-6 mb-3">
+              <input type="number" class="form-control" placeholder="Preço de Empréstimo">
+            </div>
+          </div>
+          <div class="mb-3">
+            <input type="file" class="form-control">
+          </div>
+          <button type="button" onclick="alert('Funcionalidade de publicar livro requer conexão com banco de dados.')" class="btn btn-success w-100">Publicar Livro</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAIS DE DETALHES (Kulevhá) -->
+<div id="detalhes1" class="modal-css">
+  <div class="modal-content-css text-center">
+    <h4>Nós Matámos o Cão-Tinhoso</h4>
+    <p>Autor: Luís Bernardo Honwana</p>
+    <hr>
+    <p>Venda: 500 MZN</p>
+    <p>Empréstimo: 100 MZN</p>
+    <a href="#" class="btn btn-outline-primary w-100 mt-2">Fechar</a>
+  </div>
+</div>
+
+<div id="detalhes2" class="modal-css">
+  <div class="modal-content-css text-center">
+    <h4>Terra Sonâmbula</h4>
+    <p>Autor: Mia Couto</p>
+    <hr>
+    <p>Venda: 700 MZN</p>
+    <p>Empréstimo: 150 MZN</p>
+    <a href="#" class="btn btn-outline-primary w-100 mt-2">Fechar</a>
+  </div>
+</div>
+
+<div id="detalhes3" class="modal-css">
+  <div class="modal-content-css text-center">
+    <h4>Os Lusíadas</h4>
+    <p>Autor: Luís de Camões</p>
+    <hr>
+    <p>Venda: 600 MZN</p>
+    <p>Empréstimo: 120 MZN</p>
+    <a href="#" class="btn btn-outline-primary w-100 mt-2">Fechar</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-container">
+    <div>
+      <h4>Quem Somos</h4>
+      <p>Plataforma digital integrada para partilha literária, venda de livros e interação social entre poetas e leitores de Moçambique.</p>
+    </div>
+    <div>
+      <h4>Contactos</h4>
+      <p>📍 Maputo, Moçambique</p>
+      <p>📞 +258 840000000</p>
+      <p>📧 contacto@kulevha.com.mz</p>
+    </div>
+    <div>
+      <h4>Objectivos</h4>
+      <ul>
+        <li>Incentivar a leitura</li>
+        <li>Promover novos poetas</li>
+        <li>Democratizar o conhecimento</li>
+      </ul>
+    </div>
+  </div>
+  <div class="text-center mt-4 pt-3 border-top border-secondary">
+    <small>© 2026 Kulevhá & MozPoesia Integrados</small>
+  </div>
+</footer>
+
+<!-- JAVASCRIPT INTEGRADO (Lógica MozPoesia + Controle Kulevhá) -->
+<script>
+    // ===== LOCAL STORAGE KEYS =====
+    const LS_USERS = "moz_users";
+    const LS_POSTS = "moz_posts";
+    const LS_SESSION = "moz_session";
+
+    // Estado Global
+    let users = JSON.parse(localStorage.getItem(LS_USERS)) || [];
+    let posts = JSON.parse(localStorage.getItem(LS_POSTS)) || [];
+    let user = JSON.parse(localStorage.getItem(LS_SESSION)) || null;
+
+    // Função Auxiliar de Avatar
+    function avatarUrl(name) {
+      return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=0f3d2e`;
+    }
+
+    // ===== FUNÇÕES DE INTERFACE (INTEGRAÇÃO) =====
+
+    function initApp() {
+        updateNav();
+        if (user) {
+            renderCommunity();
+            // Se estiver logado, esconde a seção de auth e mostra a comunidade
+            document.getElementById('section-auth').classList.add('d-none');
+            document.getElementById('section-comunidade').classList.remove('d-none');
+            // Scroll suave para a comunidade se vier do login
+            // window.location.hash = 'comunidade'; 
+        } else {
+            renderAuth();
+            document.getElementById('section-auth').classList.remove('d-none');
+            document.getElementById('section-comunidade').classList.add('d-none');
+        }
+    }
+
+    // Atualiza o Menu (Navbar)
+    function updateNav() {
+        const navArea = document.getElementById('auth-nav-area');
+        const navComunidade = document.getElementById('nav-comunidade');
+
+        if (user) {
+            // Usuário Logado
+            navComunidade.classList.remove('d-none');
+            navArea.innerHTML = `
+                <div class="d-flex align-items-center gap-2">
+                    <img src="${avatarUrl(user.name)}" class="avatar-img" alt="Avatar">
+                    <span class="text-white d-none d-md-block">${user.name.split(' ')[0]}</span>
+                    <button onclick="logout()" class="btn btn-sm btn-outline-light ms-2">Sair</button>
+                </div>
+            `;
+        } else {
+            // Visitante
+            navComunidade.classList.add('d-none');
+            navArea.innerHTML = `
+                <a href="#cadastro" class="btn btn-sm btn-warning fw-bold">Entrar / Cadastrar</a>
+            `;
+        }
+    }
+
+    // ===== RENDER LOGIN/REGISTER (MOZPOESIA) =====
+    function renderAuth() {
+        const container = document.getElementById('section-auth');
+        container.innerHTML = `
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="login-box">
+                        <h1 class="text-center">Bem-vindo</h1>
+                        <p class="text-center mb-4">Junte-se à maior rede literária de Moçambique</p>
+                        <form onsubmit="handleRegister(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Nome Completo</label>
+                                <input id="reg-name" class="form-control" placeholder="Ex: José Craveirinha" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Biografia (Opcional)</label>
+                                <input id="reg-bio" class="form-control" placeholder="Ex: Poeta de Maputo" />
+                            </div>
+                            <button type="submit" class="btn btn-social w-100 py-2">Criar Conta e Entrar</button>
+                        </form>
+                        <div class="text-center mt-3">
+                            <small>Já tem conta? Ao clicar em criar, o sistema reconhece seu email.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ===== LÓGICA DE REGISTRO/LOGIN =====
+    function handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const bio = document.getElementById("reg-bio").value.trim();
+        
+        if (!name) return alert("Nome é obrigatório");
+
+        // Simples lógica de "Login ou Registro"
+        // Verifica se usuário já existe pelo nome (simplificado)
+        let existingUser = users.find(u => u.name.toLowerCase() === name.toLowerCase());
+
+        if (!existingUser) {
+            // Criar novo
+            existingUser = { 
+                id: Date.now(), 
+                name, 
+                bio, 
+                avatar: avatarUrl(name) 
+            };
+            users.push(existingUser);
+            localStorage.setItem(LS_USERS, JSON.stringify(users));
+        }
+
+        // Login
+        user = existingUser;
+        localStorage.setItem(LS_SESSION, JSON.stringify(user));
+        
+        // Reiniciar interface
+        initApp();
+        
+        // Feedback
+        // Usando toast ou alert simples
+        const toastDiv = document.createElement('div');
+        toastDiv.className = 'position-fixed bottom-0 end-0 p-3';
+        toastDiv.style.zIndex = '3000';
+        toastDiv.innerHTML = `
+            <div class="toast show align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        Bem-vindo, ${user.name}!
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(toastDiv);
+        setTimeout(() => toastDiv.remove(), 3000);
+    }
+
+    function logout() {
+        localStorage.removeItem(LS_SESSION);
+        user = null;
+        initApp();
+        window.location.hash = "#inicio"; // Volta para o topo
+    }
+
+    // ===== RENDER COMUNIDADE / FEED (MOZPOESIA) =====
+    function renderCommunity() {
+        const feedContainer = document.getElementById('feed-container');
+        feedContainer.innerHTML = "";
+
+        if (posts.length === 0) {
+            feedContainer.innerHTML = `<div class="text-center text-muted py-4">Seja o primeiro a publicar um poema hoje!</div>`;
+            return;
+        }
+
+        posts.forEach(p => {
+            const div = document.createElement("div");
+            div.className = "post";
+            // Cria o HTML do post
+            div.innerHTML = `
+              <div class="d-flex align-items-center mb-2">
+                <img src="${avatarUrl(p.author)}" class="avatar-img me-2" alt="Avatar">
+                <div>
+                    <div class="post-author">${p.author}</div>
+                    <small class="text-muted" style="font-size:0.8rem">Há pouco tempo</small>
+                </div>
+              </div>
+              <div class="post-text">${p.text}</div>
+              <div class="post-actions">
+                <button onclick="likePost(${p.id})" class="btn btn-sm btn-outline-danger">
+                    <i class="far fa-heart"></i> ${p.likes} Curtidas
+                </button>
+              </div>
+              <div class="comment-box">
+                <input id="c${p.id}" class="form-control form-control-sm" placeholder="Escreva um comentário..." />
+                <button onclick="commentPost(${p.id})" class="btn btn-sm btn-secondary">Enviar</button>
+              </div>
+              <div class="comments">
+                ${p.comments.map(c => `<div class="mb-1"><b>${c.user}:</b> ${c.text}</div>`).join("")}
+              </div>
+            `;
+            feedContainer.appendChild(div);
+        });
+    }
+
+    // ===== FUNÇÕES SOCIAIS =====
+    function publish() {
+      const text = document.getElementById("poem").value.trim();
+      if (!text) return alert("Escreva algo para publicar.");
+      
+      const post = { 
+          id: Date.now(), 
+          author: user.name, 
+          text, 
+          likes: 0, 
+          comments: [] 
+      };
+      
+      posts.unshift(post);
+      localStorage.setItem(LS_POSTS, JSON.stringify(posts));
+      
+      document.getElementById("poem").value = ""; // Limpa campo
+      renderCommunity(); // Atualiza feed
+    }
+
+    function likePost(id) {
+      posts = posts.map(p => p.id === id ? { ...p, likes: p.likes + 1 } : p);
+      localStorage.setItem(LS_POSTS, JSON.stringify(posts));
+      renderCommunity();
+    }
+
+    function commentPost(id) {
+      const input = document.getElementById("c"+id);
+      const text = input.value.trim();
+      if (!text) return;
+      
+      posts = posts.map(p => {
+        if (p.id === id) p.comments.push({ user: user.name, text });
+        return p;
+      });
+      
+      localStorage.setItem(LS_POSTS, JSON.stringify(posts));
+      renderCommunity();
+    }
+
+    // Inicializar aplicação
+    window.addEventListener('DOMContentLoaded', initApp);
+
+</script>
+
+<!-- Bootstrap JS (Opcional para componentes interativos do Bootstrap, se necessário no futuro) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
